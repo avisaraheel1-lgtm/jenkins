@@ -5,7 +5,7 @@ pipeline {
         SONAR_PROJECT_KEY = 'my-devops-app'
         DOCKER_SERVER_IP  = '16.179.123.146'
         IMAGE_NAME        = 'my-devops-app:latest'
-        APP_PORT          = '8080'
+        APP_PORT          = '80'
     }
 
     stages {
@@ -38,8 +38,9 @@ pipeline {
                         ssh -o StrictHostKeyChecking=no ubuntu@${DOCKER_SERVER_IP} '
                             gunzip -f /home/ubuntu/app-image.tar.gz &&
                             docker load -i /home/ubuntu/app-image.tar &&
+                            rm -f /home/ubuntu/app-image.tar &&
                             docker rm -f my-devops-app || true &&
-                            docker run -d --name my-devops-app --restart unless-stopped -p ${APP_PORT}:${APP_PORT} ${IMAGE_NAME}
+                            docker run -d --name my-devops-app --restart unless-stopped -p ${APP_PORT}:80 ${IMAGE_NAME}
                         '
                     """
                 }
